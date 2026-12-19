@@ -6,6 +6,7 @@ Rails.application.routes.draw do
     resources :devis, only: %i[new create]
     resource :configurateur, only: :show do
       post :devis
+      post :dictee
     end
   end
 

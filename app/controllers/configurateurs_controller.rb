@@ -20,6 +20,20 @@ class ConfigurateursController < ApplicationController
     redirect_to devis_path(devis), notice: "Devis de pose créé depuis la configuration : relis les lignes avant de l'envoyer."
   end
 
+  # Interprète une phrase dictée et préremplit le configurateur : la personne relit le plan.
+  def dictee
+    resultat = DicteeCuisine.call(params.expect(:texte))
+    if resultat.attrs.nil?
+      return redirect_to chantier_configurateur_path(@chantier), alert: "Je n'ai trouvé aucune mesure. Dis par exemple : « mur du fond trois mètres vingt, retour gauche deux mètres quarante »."
+    end
+
+    parametres = resultat.attrs.transform_values { |v| v == true ? "1" : v == false ? "0" : v.to_s }
+    origine = resultat.source == :ia ? "par l'IA" : "par règles (IA indisponible)"
+    note = "Dictée interprétée #{origine} : vérifie les mesures sur le plan."
+    note += " Non précisé, valeur par défaut : #{resultat.manques.map { |m| { gauche: 'mur de gauche', droite: 'mur de droite' }.fetch(m) }.to_sentence}." if resultat.manques.any?
+    redirect_to chantier_configurateur_path(@chantier, cfg: parametres), notice: note
+  end
+
   private
 
   def charger_chantier

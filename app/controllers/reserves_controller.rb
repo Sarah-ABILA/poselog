@@ -4,14 +4,22 @@ class ReservesController < ApplicationController
     attributs = params.expect(reserve: %i[description gravite categorie photo])
     reserve = @logement.reserves.new(attributs.slice(:description, :photo))
 
-    # L'IA propose la catégorie et la gravité ; la personne peut les imposer.
-    proposition = ReserveClassifier.call(reserve.description)
+    # Sans description mais avec une photo, l'IA décrit le défaut à partir de la photo.
+    # Dans tous les cas elle ne fait que proposer : la personne peut imposer catégorie et gravité.
+    depuis_photo = reserve.description.blank? && attributs[:photo].present?
+    begin
+      proposition = depuis_photo ? ReserveClassifier.depuis_photo(attributs[:photo]) : ReserveClassifier.call(reserve.description)
+    rescue ReserveClassifier::PhotoIllisible => e
+      return redirect_to @logement, alert: e.message
+    end
+    reserve.description = proposition.resume if depuis_photo
     reserve.categorie = attributs[:categorie].presence || proposition.categorie
     reserve.gravite = attributs[:gravite].presence || proposition.gravite
     reserve.resume_ia = proposition.resume
 
     if reserve.save
-      redirect_to @logement, notice: "Réserve enregistrée (#{Reserve::GRAVITES[reserve.gravite].downcase})."
+      suite = depuis_photo ? " Description proposée par l'IA à partir de la photo : relis-la." : ""
+      redirect_to @logement, notice: "Réserve enregistrée (#{Reserve::GRAVITES[reserve.gravite].downcase}).#{suite}"
     else
       redirect_to @logement, alert: reserve.errors.full_messages.to_sentence
     end
