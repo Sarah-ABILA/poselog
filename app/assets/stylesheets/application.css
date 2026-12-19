@@ -42,8 +42,16 @@ details { margin-top:.8rem; } summary { cursor:pointer; font-weight:600; }
 @media print { .demo { border-color:#000; } .bouton { display:none; } }
 .plan { width:100%; max-width:760px; background:#fff; border:1px solid var(--trait); border-radius:12px; margin-top:.5rem; }
 .piece { fill:#f1f5f9; stroke:#64748b; stroke-width:1.5; }
-.piece.evier { fill:#bfdbfe; } .piece.lave_vaisselle { fill:#ddd6fe; } .piece.plaque { fill:#475569; } .piece.joue { fill:#fde68a; }
+.piece.evier { fill:#bfdbfe; } .piece.lave_vaisselle { fill:#ddd6fe; } .piece.plaque { fill:#475569; } .piece.joue { fill:#fde68a; } .piece.coin { fill:#e2e8f0; stroke-dasharray:4 3; }
 .etiquette-plan { font-size:14px; text-anchor:middle; dominant-baseline:middle; fill:var(--encre); } .etiquette-plan.plaque { fill:#fff; }
 .cote { font-size:14px; text-anchor:middle; fill:var(--gris); }
 .flash.alerte { background:#fef3c7; }
 fieldset { border:1px solid var(--trait); border-radius:8px; padding:.6rem .8rem; } .case-a-cocher { display:flex; gap:.5rem; align-items:center; padding:.25rem 0; }
+.iso polygon { stroke:#475569; stroke-width:.8; stroke-linejoin:round; }
+.iso .mur.fond { fill:#e8edf3; stroke:#cbd5e1; } .iso .mur.gauche { fill:#dde4ec; stroke:#cbd5e1; }
+.iso .face.top { fill:#e2e8f0; } .iso .face.front { fill:#ffffff; } .iso .face.side { fill:#cbd5e1; }
+.iso .evier.front { fill:#bfdbfe; } .iso .evier.side { fill:#93c5fd; }
+.iso .lave_vaisselle.front { fill:#ddd6fe; } .iso .lave_vaisselle.side { fill:#c4b5fd; }
+.iso .joue.top { fill:#fde68a; } .iso .joue.front { fill:#fef3c7; } .iso .joue.side { fill:#fcd34d; }
+.iso .hotte.top { fill:#9ca3af; } .iso .hotte.front { fill:#d1d5db; } .iso .hotte.side { fill:#9ca3af; }
+.iso .decor.cuve { fill:#60a5fa; stroke:#1e40af; } .iso .decor.feu { fill:#111827; stroke:#6b7280; }

@@ -58,4 +58,16 @@ class ConfigurateurTest < ActionDispatch::IntegrationTest
     get chantier_path(@chantier)
     assert_select "a[href=?]", chantier_configurateur_path(@chantier)
   end
+
+  test "la vue en volume s'affiche avec le plan" do
+    get chantier_configurateur_path(@chantier)
+    assert_select "svg.iso polygon.face.top"
+    assert_select "svg.iso polygon.hotte"
+    assert_select "svg.iso polygon.decor.feu", 4
+  end
+
+  test "pas de vue en volume quand la configuration est invalide" do
+    get chantier_configurateur_path(@chantier, cfg: { forme: "droite", a: "30" })
+    assert_select "svg.iso", 0
+  end
 end

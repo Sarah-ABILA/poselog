@@ -21,7 +21,11 @@
 <% if @cfg.valid? %>
   <h2>Plan vu de dessus</h2>
   <%= render "plan", cfg: @cfg %>
-  <p class="gris">Évier en bleu, lave-vaisselle en violet, plaque en gris foncé, joues de finition en jaune. Les chiffres sont les largeurs des caissons en cm.</p>
+  <p class="gris">Évier en bleu, lave-vaisselle en violet, plaque en gris foncé, joues de finition en jaune. Dans les angles, un caisson d'angle (aucun évier ni plaque). Les chiffres sont les largeurs des caissons en cm.</p>
+
+  <h2>Vue en volume</h2>
+  <%= render "isometrique", cfg: @cfg %>
+  <p class="gris">Vue isométrique en lecture seule, caissons et plan de travail à 90 cm, hotte au-dessus de la plaque. L'angle de vue est fixe.</p>
 
   <% @cfg.avertissements.each do |message| %><p class="flash alerte"><%= message %></p><% end %>
 
@@ -30,6 +34,7 @@
   <table class="tableau">
     <thead><tr><th>Élément</th><th class="num">Quantité</th></tr></thead>
     <tbody>
+      <% if n[:coins] > 0 %><tr><td>Caisson d'angle <%= ConfigurationCuisine::LARGEUR_COIN %> cm</td><td class="num"><%= n[:coins] %></td></tr><% end %>
       <% n[:caissons].each do |largeur, nombre| %><tr><td>Caisson bas <%= largeur %> cm</td><td class="num"><%= nombre %></td></tr><% end %>
       <% if n[:evier] > 0 %><tr><td>Meuble sous évier <%= ConfigurationCuisine::LARGEUR_EVIER %> cm</td><td class="num"><%= n[:evier] %></td></tr><% end %>
       <% if n[:lave_vaisselle] > 0 %><tr><td>Lave-vaisselle encastrable <%= ConfigurationCuisine::LARGEUR_LAVE_VAISSELLE %> cm</td><td class="num"><%= n[:lave_vaisselle] %></td></tr><% end %>

@@ -110,4 +110,24 @@ class ConfigurationCuisineTest < ActiveSupport::TestCase
     attendu = (3 * 9500) + (3 * 7800) + 4500
     assert_equal attendu, c.estimation_ht_cents
   end
+
+  test "aux angles, un caisson d'angle : jamais d'évier ni de plaque dans un coin" do
+    l = config(forme: "L", a: 300, b: 240)
+    assert_equal :coin, l.runs.first.items.first.genre
+    assert_equal 1, l.nomenclature[:coins]
+
+    u = config(forme: "U", a: 360, b: 260, c: 220)
+    fond = u.runs.first.items
+    assert_equal %i[coin coin], [ fond.first.genre, fond.last.genre ]
+    assert_equal 2, u.nomenclature[:coins]
+    assert_equal 360, fond.sum(&:largeur)
+    assert_not_includes [ :evier, :plaque ], fond.first.genre
+    assert_not_includes [ :evier, :plaque ], fond.last.genre
+
+    assert_equal 0, config(forme: "droite", a: 300).nomenclature[:coins]
+  end
+
+  test "le coin ne change pas les quantités du devis : 300 + (320 - 60) cm" do
+    assert_equal 5.6.to_d, config(forme: "L", a: 300, b: 320).lignes_devis.to_h["cuisine_meubles"]
+  end
 end
