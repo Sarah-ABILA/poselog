@@ -2,16 +2,19 @@
 
 Suivi de chantier pour les équipes de pose (cuisines, salles de bains, mobilier), pensé pour les projets à nombreux logements identiques : résidence étudiante, hôtel, EHPAD, programme immobilier.
 
-> **Projet de démonstration** : données fictives, aucun lien avec une entreprise réelle. Les procès-verbaux générés n'ont aucune valeur contractuelle.
+> **Projet de démonstration** : données fictives, aucun lien avec une entreprise réelle. Les procès-verbaux et devis générés n'ont aucune valeur contractuelle.
 
-## Ce que fait l'application (étape 1)
+## Ce que fait l'application (étapes 1 et 2)
 
 - **Chantiers et logements** : tableau de bord avec l'avancement global et par logement.
 - **Checklist de pose** créée automatiquement pour chaque logement (cuisine, salle de bains, mobilier), à cocher depuis le téléphone.
 - **Réserves** : le poseur décrit le défaut (et joint une photo). L'IA propose la catégorie, la gravité et une reformulation ; il peut imposer la gravité. Sans clé API, ou si l'IA échoue, des règles par mots-clés prennent le relais.
 - **PV de réception** imprimable par logement : travaux faits, réserves, conclusion. Un logement n'est « réceptionnable » que si tout est posé et qu'aucune réserve n'est ouverte.
 
-Prévu ensuite : devis automatiques, puis un configurateur de cuisine simplifié.
+- **Devis** par chantier : lignes tirées d'un catalogue de prestations fictif ou lignes libres, totaux HT, TVA par taux et TTC calculés en centimes, version imprimable. Statuts brouillon → envoyé → accepté ou refusé ; **un devis envoyé ne se modifie plus**.
+- **Proposition de lignes par l'IA** : on décrit le besoin en une phrase, l'IA choisit des prestations du catalogue et des quantités. **Elle ne choisit jamais un prix** (ils viennent du catalogue) ; codes inconnus, quantités absurdes et doublons sont rejetés. Sans clé API, des règles par mots-clés prennent le relais.
+
+Prévu ensuite : un configurateur de cuisine simplifié.
 
 ## Choix de conception
 

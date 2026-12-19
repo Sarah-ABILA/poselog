@@ -3,7 +3,18 @@ Rails.application.routes.draw do
 
   resources :chantiers, only: %i[index show new create destroy] do
     resources :logements, only: %i[new create]
+    resources :devis, only: %i[new create]
   end
+
+  resources :devis, only: %i[show destroy] do
+    member do
+      patch :statut
+      post :suggerer
+      get :imprimer
+    end
+    resources :lignes, controller: "lignes_devis", only: :create
+  end
+  resources :lignes, controller: "lignes_devis", only: :destroy
 
   resources :logements, only: %i[show destroy] do
     get :pv, on: :member

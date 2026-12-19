@@ -18,4 +18,5 @@
 ActiveSupport::Inflector.inflections(:en) do |inflect|
   inflect.irregular "tache", "taches"
   inflect.irregular "reserve", "reserves"
+  inflect.uncountable "devis"
 end

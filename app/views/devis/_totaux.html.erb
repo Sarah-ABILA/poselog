@@ -1,0 +1,7 @@
+<table class="tableau totaux">
+  <tr><th>Total HT</th><td><%= euros(devis.total_ht_cents) %></td></tr>
+  <% devis.tva_par_taux.each do |taux, v| %>
+    <tr><th>TVA <%= quantite_lisible(taux) %> % <span class="gris">(sur <%= euros(v[:base_cents]) %>)</span></th><td><%= euros(v[:tva_cents]) %></td></tr>
+  <% end %>
+  <tr class="ttc"><th>Total TTC</th><td><%= euros(devis.total_ttc_cents) %></td></tr>
+</table>

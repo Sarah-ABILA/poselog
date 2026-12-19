@@ -1,0 +1,17 @@
+<div class="feuille">
+  <p class="demo">DOCUMENT DE DÉMONSTRATION · données fictives · sans valeur contractuelle</p>
+  <h1>Devis <%= @devis.numero %></h1>
+  <p><strong><%= @devis.objet %></strong><br>
+  Chantier : <%= @devis.chantier.nom %><%= " · Client : #{@devis.chantier.client}" if @devis.chantier.client.present? %><br>
+  Établi le <%= l(@devis.created_at.to_date, format: :long) %><%= " · valable jusqu'au #{l(@devis.valide_jusqu_au, format: :long)}" if @devis.valide_jusqu_au %></p>
+  <table class="tableau">
+    <thead><tr><th>Désignation</th><th class="num">Qté</th><th>Unité</th><th class="num">PU HT</th><th class="num">Total HT</th><th class="num">TVA</th></tr></thead>
+    <tbody>
+      <% @devis.lignes.sort_by(&:id).each do |l| %>
+        <tr><td><%= l.designation %></td><td class="num"><%= quantite_lisible(l.quantite) %></td><td><%= l.unite %></td><td class="num"><%= euros(l.prix_unitaire_cents) %></td><td class="num"><%= euros(l.total_ht_cents) %></td><td class="num"><%= quantite_lisible(l.tva_taux) %> %</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+  <%= render "totaux", devis: @devis %>
+  <div class="signatures"><div>Bon pour accord (date, signature)</div><div>L'entreprise</div></div>
+</div>

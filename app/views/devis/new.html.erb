@@ -1,0 +1,10 @@
+<p><%= link_to "← #{@chantier.nom}", @chantier %></p>
+<h1>Nouveau devis</h1>
+<%= form_with model: @devis, url: chantier_devis_index_path(@chantier), class: "formulaire" do |f| %>
+  <% if @devis.errors.any? %><p class="flash ko"><%= @devis.errors.full_messages.to_sentence %></p><% end %>
+  <%= f.label :objet, "Objet du devis" %>
+  <%= f.text_field :objet, required: true, maxlength: 160, placeholder: "Ex. : pose des cuisines du bâtiment A" %>
+  <%= f.label :valide_jusqu_au, "Valable jusqu'au" %>
+  <%= f.date_field :valide_jusqu_au %>
+  <%= f.submit "Créer le devis", class: "bouton" %>
+<% end %>

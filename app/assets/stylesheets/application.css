@@ -32,3 +32,11 @@ h1 { margin:.2rem 0 .6rem; font-size:1.6rem; } h2 { margin-top:2rem; } h3 { marg
 .pv main, body.pv { background:#fff; } .feuille { max-width:800px; margin:0 auto; padding:2rem; }
 .signatures { display:flex; gap:2rem; margin-top:3rem; } .signatures div { flex:1; border-top:1px solid var(--encre); padding-top:.4rem; }
 @media print { .no-print { display:none; } body { background:#fff; } }
+.num { text-align:right !important; white-space:nowrap; }
+.totaux { max-width:420px; margin-left:auto; } .totaux th { font-weight:500; } .totaux td { text-align:right; } .totaux .ttc th, .totaux .ttc td { font-weight:800; border-top:2px solid var(--encre); }
+.bouton.secondaire { background:#fff; color:var(--encre); border:1px solid var(--trait); }
+.actions { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
+.statut-brouillon { background:var(--trait) !important; } .statut-envoye { background:#bfdbfe !important; } .statut-accepte { background:#d1fae5 !important; } .statut-refuse { background:#fecaca !important; }
+.demo { background:#fef3c7; border:1px solid #f59e0b; padding:.4rem .7rem; font-weight:700; font-size:.85rem; text-align:center; }
+details { margin-top:.8rem; } summary { cursor:pointer; font-weight:600; }
+@media print { .demo { border-color:#000; } .bouton { display:none; } }
