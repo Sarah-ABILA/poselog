@@ -9,6 +9,7 @@ class Chantier < ApplicationRecord
 
   has_many :logements, dependent: :destroy
   has_many :reserves, through: :logements
+  has_many :devis, dependent: :destroy
 
   validates :nom, presence: true, length: { maximum: 120 }
   validates :type_ouvrage, inclusion: { in: TYPES.keys }

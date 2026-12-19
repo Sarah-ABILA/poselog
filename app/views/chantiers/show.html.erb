@@ -23,3 +23,24 @@
     <% end %>
   </tbody>
 </table>
+
+
+<div class="titre-ligne">
+  <h2>Devis</h2>
+  <%= link_to "Nouveau devis", new_chantier_devis_path(@chantier), class: "bouton" %>
+</div>
+<% if @chantier.devis.empty? %><p class="vide">Aucun devis pour ce chantier.</p><% else %>
+  <table class="tableau">
+    <thead><tr><th>Numéro</th><th>Objet</th><th>Statut</th><th class="num">Total TTC</th></tr></thead>
+    <tbody>
+      <% @chantier.devis.includes(:lignes).order(:created_at).each do |d| %>
+        <tr>
+          <td><%= link_to d.numero, devis_path(d) %></td>
+          <td><%= d.objet %></td>
+          <td><span class="etiquette statut-<%= d.statut %>"><%= d.statut_libelle %></span></td>
+          <td class="num"><%= euros(d.total_ttc_cents) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

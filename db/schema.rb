@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_161514) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_180001) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -50,6 +50,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_161514) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "devis", force: :cascade do |t|
+    t.integer "chantier_id", null: false
+    t.string "numero"
+    t.string "objet", null: false
+    t.string "statut", default: "brouillon", null: false
+    t.date "valide_jusqu_au"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chantier_id"], name: "index_devis_on_chantier_id"
+    t.index ["numero"], name: "index_devis_on_numero", unique: true
+  end
+
+  create_table "lignes_devis", force: :cascade do |t|
+    t.integer "devis_id", null: false
+    t.string "designation", null: false
+    t.decimal "quantite", precision: 10, scale: 2, default: "1.0", null: false
+    t.string "unite", default: "u", null: false
+    t.integer "prix_unitaire_cents", null: false
+    t.decimal "tva_taux", precision: 4, scale: 1, default: "10.0", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["devis_id"], name: "index_lignes_devis_on_devis_id"
+  end
+
   create_table "logements", force: :cascade do |t|
     t.integer "chantier_id", null: false
     t.string "reference", null: false
@@ -84,6 +108,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_161514) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "devis", "chantiers"
+  add_foreign_key "lignes_devis", "devis"
   add_foreign_key "logements", "chantiers"
   add_foreign_key "reserves", "logements"
   add_foreign_key "taches", "logements"

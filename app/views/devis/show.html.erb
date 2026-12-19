@@ -1,0 +1,70 @@
+<p><%= link_to "← #{@devis.chantier.nom}", @devis.chantier %></p>
+<div class="titre-ligne">
+  <div>
+    <h1><%= @devis.objet %></h1>
+    <p class="gris"><%= @devis.numero %> · <span class="etiquette statut-<%= @devis.statut %>"><%= @devis.statut_libelle %></span><%= " · valable jusqu'au #{l(@devis.valide_jusqu_au, format: :long)}" if @devis.valide_jusqu_au %></p>
+  </div>
+  <%= link_to "Version imprimable", imprimer_devis_path(@devis), class: "bouton", target: "_blank", rel: "noopener" %>
+</div>
+
+<table class="tableau">
+  <thead><tr><th>Désignation</th><th class="num">Qté</th><th>Unité</th><th class="num">Prix unitaire HT</th><th class="num">Total HT</th><th class="num">TVA</th><th></th></tr></thead>
+  <tbody>
+    <% if @devis.lignes.empty? %><tr><td colspan="7" class="vide">Aucune ligne pour le moment.</td></tr><% end %>
+    <% @devis.lignes.sort_by(&:id).each do |l| %>
+      <tr>
+        <td><%= l.designation %></td>
+        <td class="num"><%= quantite_lisible(l.quantite) %></td>
+        <td><%= l.unite %></td>
+        <td class="num"><%= euros(l.prix_unitaire_cents) %></td>
+        <td class="num"><%= euros(l.total_ht_cents) %></td>
+        <td class="num"><%= quantite_lisible(l.tva_taux) %> %</td>
+        <td><% if @devis.brouillon? %><%= button_to "Retirer", ligne_path(l), method: :delete, class: "bouton petit secondaire" %><% end %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+<%= render "totaux", devis: @devis %>
+
+<% if @devis.brouillon? %>
+  <h2>Proposition automatique</h2>
+  <p class="gris">Décris le besoin en une phrase : l'IA propose des lignes du catalogue. Les prix viennent toujours du catalogue, jamais de l'IA. Tu relis et tu retires ce qui ne va pas.</p>
+  <%= form_with url: suggerer_devis_path(@devis), class: "formulaire" do |f| %>
+    <%= f.label :besoin, "Besoin" %>
+    <%= f.text_area :besoin, rows: 3, required: true, maxlength: 1000, placeholder: "Ex. : 5 cuisines avec 12 ml de meubles, plan de travail, évier et hotte" %>
+    <%= f.submit "Proposer des lignes", class: "bouton" %>
+  <% end %>
+
+  <h2>Ajouter une prestation du catalogue</h2>
+  <%= form_with scope: :ligne, url: devis_lignes_path(@devis), class: "formulaire" do |f| %>
+    <%= f.label :prestation, "Prestation" %>
+    <%= f.select :prestation, Prestation::TOUTES.map { |p| [ "#{p.libelle} · #{euros(p.prix_cents)} / #{p.unite}", p.code ] }, include_blank: "Choisir…" %>
+    <%= f.label :quantite, "Quantité" %>
+    <%= f.text_field :quantite, value: "1", inputmode: "decimal" %>
+    <%= f.submit "Ajouter", class: "bouton" %>
+  <% end %>
+
+  <details>
+    <summary>Ajouter une ligne libre</summary>
+    <%= form_with scope: :ligne, url: devis_lignes_path(@devis), class: "formulaire" do |f| %>
+      <%= f.label :designation, "Désignation" %><%= f.text_field :designation, maxlength: 200 %>
+      <%= f.label :quantite, "Quantité" %><%= f.text_field :quantite, value: "1", inputmode: "decimal" %>
+      <%= f.label :unite, "Unité" %><%= f.text_field :unite, value: "u", maxlength: 10 %>
+      <%= f.label :prix_euros, "Prix unitaire HT (€)" %><%= f.text_field :prix_euros, inputmode: "decimal" %>
+      <%= f.label :tva_taux, "TVA" %><%= f.select :tva_taux, Prestation::TVA_TAUX.map { |t| [ "#{quantite_lisible(t)} %", t ] }, selected: 10 %>
+      <%= f.submit "Ajouter la ligne", class: "bouton" %>
+    <% end %>
+  </details>
+<% end %>
+
+<h2>Statut</h2>
+<div class="actions">
+  <% Devis::TRANSITIONS.fetch(@devis.statut, []).each do |s| %>
+    <%= button_to ({ "envoye" => "Marquer comme envoyé", "accepte" => "Marquer comme accepté", "refuse" => "Marquer comme refusé" }[s]), statut_devis_path(@devis, statut: s), method: :patch, class: "bouton" %>
+  <% end %>
+  <% if @devis.brouillon? %>
+    <%= button_to "Supprimer le brouillon", devis_path(@devis), method: :delete, class: "bouton secondaire", form: { data: { turbo_confirm: "Supprimer ce brouillon ?" } } %>
+  <% else %>
+    <p class="gris">Un devis envoyé ne se modifie plus : pour changer un prix, crée un nouveau devis.</p>
+  <% end %>
+</div>
