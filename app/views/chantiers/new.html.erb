@@ -1,0 +1,12 @@
+<h1>Nouveau chantier</h1>
+<%= form_with model: @chantier, class: "formulaire" do |f| %>
+  <% if @chantier.errors.any? %><p class="flash ko"><%= @chantier.errors.full_messages.to_sentence %></p><% end %>
+  <%= f.label :nom, "Nom du chantier" %><%= f.text_field :nom, required: true, maxlength: 120 %>
+  <%= f.label :client, "Maître d'ouvrage" %><%= f.text_field :client %>
+  <%= f.label :adresse %><%= f.text_field :adresse %>
+  <%= f.label :type_ouvrage, "Type d'ouvrage" %>
+  <%= f.select :type_ouvrage, Chantier::TYPES.map { |k, v| [v, k] } %>
+  <%= f.label :date_debut, "Début" %><%= f.date_field :date_debut %>
+  <%= f.label :date_fin_prevue, "Fin prévue" %><%= f.date_field :date_fin_prevue %>
+  <%= f.submit "Créer le chantier", class: "bouton" %>
+<% end %>

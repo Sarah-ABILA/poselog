@@ -1,0 +1,22 @@
+# Secrets et configuration locale : ne jamais publier
+/config/master.key
+/config/credentials/*.key
+/.env*
+!/.env.example
+
+# Journaux, fichiers temporaires, bases locales, fichiers déposés
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/storage/*
+!/storage/.keep
+/db/*.sqlite3
+/db/*.sqlite3-*
+
+# Assets compilés et dépendances
+/public/assets
+/node_modules
+/vendor/bundle
+/.bundle
+/coverage

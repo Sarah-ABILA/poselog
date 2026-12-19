@@ -1,0 +1,46 @@
+<p><%= link_to "← #{@logement.chantier.nom}", @logement.chantier %></p>
+<div class="titre-ligne">
+  <h1>Logement <%= @logement.reference %></h1>
+  <%= link_to "PV de réception", pv_logement_path(@logement), class: "bouton", target: "_blank", rel: "noopener" %>
+</div>
+<%= render "shared/avancement", valeur: @logement.avancement %>
+<p class="gris"><%= @logement.avancement %> % posé · <%= @logement.receptionnable? ? "prêt pour la réception" : "pas encore réceptionnable" %></p>
+
+<h2>Checklist de pose</h2>
+<% Logement::CATEGORIES.each do |cle, nom| %>
+  <h3><%= nom %></h3>
+  <ul class="liste">
+    <% @logement.taches.select { |t| t.categorie == cle }.each do |t| %>
+      <li class="<%= 'fait' if t.fait %>">
+        <%= button_to (t.fait ? "☑" : "☐"), basculer_tache_path(t), method: :patch, class: "case", form_class: "en-ligne", "aria-label": "#{t.fait ? 'Décocher' : 'Cocher'} #{t.libelle}" %>
+        <span><%= t.libelle %></span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+
+<h2>Réserves</h2>
+<% if @logement.reserves.empty? %><p class="vide">Aucune réserve.</p><% end %>
+<ul class="liste">
+  <% @logement.reserves.order(:created_at).each do |r| %>
+    <li class="reserve <%= r.gravite %> <%= 'fait' unless r.ouverte? %>">
+      <div>
+        <span class="etiquette"><%= Reserve::GRAVITES[r.gravite] %></span>
+        <span class="etiquette neutre"><%= Logement::CATEGORIES[r.categorie] %></span>
+        <p><%= r.description %></p>
+        <% if r.photo.attached? %><%= image_tag r.photo.variant(resize_to_limit: [ 240, 240 ]), alt: "Photo de la réserve", class: "photo" %><% end %>
+      </div>
+      <% if r.ouverte? %><%= button_to "Lever", lever_reserve_path(r), method: :patch, class: "bouton petit" %><% else %><span class="gris">Levée</span><% end %>
+    </li>
+  <% end %>
+</ul>
+
+<h3>Nouvelle réserve</h3>
+<%= form_with model: @reserve, url: logement_reserves_path(@logement), class: "formulaire" do |f| %>
+  <%= f.label :description, "Décris le problème (l'IA propose la catégorie et la gravité)" %>
+  <%= f.text_area :description, rows: 3, required: true, maxlength: 1000 %>
+  <%= f.label :photo %><%= f.file_field :photo, accept: "image/jpeg,image/png,image/webp", capture: "environment" %>
+  <%= f.label :gravite, "Gravité (facultatif)" %>
+  <%= f.select :gravite, [ [ "Automatique", "" ] ] + Reserve::GRAVITES.map { |k, v| [ v, k ] }, selected: "" %>
+  <%= f.submit "Enregistrer la réserve", class: "bouton" %>
+<% end %>

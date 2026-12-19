@@ -1,0 +1,17 @@
+<div class="titre-ligne">
+  <h1>Chantiers</h1>
+  <%= link_to "Nouveau chantier", new_chantier_path, class: "bouton" %>
+</div>
+<% if @chantiers.empty? %>
+  <p class="vide">Aucun chantier pour l'instant.</p>
+<% end %>
+<div class="grille">
+  <% @chantiers.each do |c| %>
+    <%= link_to c, class: "carte" do %>
+      <strong><%= c.nom %></strong>
+      <span class="gris"><%= c.type_libelle %><%= " · #{c.client}" if c.client.present? %></span>
+      <%= render "shared/avancement", valeur: c.avancement %>
+      <span class="gris"><%= c.avancement %> % posé · <%= c.logements.size %> logements · <%= c.reserves_ouvertes.count %> réserves ouvertes</span>
+    <% end %>
+  <% end %>
+</div>

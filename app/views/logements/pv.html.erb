@@ -1,0 +1,38 @@
+<article class="feuille">
+  <p class="gris">Document de démonstration, sans valeur contractuelle.</p>
+  <h1>Procès-verbal de réception</h1>
+  <p><strong>Chantier :</strong> <%= @logement.chantier.nom %><%= " · #{@logement.chantier.adresse}" if @logement.chantier.adresse.present? %><br>
+     <strong>Logement :</strong> <%= @logement.reference %> (étage <%= @logement.etage || "—" %>)<br>
+     <strong>Établi le :</strong> <%= l Date.current, format: :long %></p>
+
+  <h2>Travaux réalisés</h2>
+  <table class="tableau">
+    <% @logement.taches.group_by(&:categorie).each do |cle, taches| %>
+      <tr><th colspan="2"><%= Logement::CATEGORIES[cle] %></th></tr>
+      <% taches.each do |t| %><tr><td><%= t.libelle %></td><td><%= t.fait ? "Fait" : "À faire" %></td></tr><% end %>
+    <% end %>
+  </table>
+
+  <h2>Réserves</h2>
+  <% if @logement.reserves.empty? %>
+    <p>Aucune réserve.</p>
+  <% else %>
+    <table class="tableau">
+      <tr><th>Gravité</th><th>Catégorie</th><th>Description</th><th>État</th></tr>
+      <% @logement.reserves.order(:created_at).each do |r| %>
+        <tr><td><%= Reserve::GRAVITES[r.gravite] %></td><td><%= Logement::CATEGORIES[r.categorie] %></td><td><%= r.description %></td><td><%= r.ouverte? ? "Ouverte" : "Levée" %></td></tr>
+      <% end %>
+    </table>
+  <% end %>
+
+  <h2>Conclusion</h2>
+  <% if @logement.receptionnable? %>
+    <p><strong>Réception prononcée sans réserve ouverte.</strong></p>
+  <% else %>
+    <p><strong>Réception non prononcée :</strong>
+      <%= @logement.termine? ? "" : "des travaux restent à terminer" %><%= " ; " if !@logement.termine? && @logement.reserves_ouvertes.any? %><%= "#{@logement.reserves_ouvertes.count} réserve(s) ouverte(s)" if @logement.reserves_ouvertes.any? %>.</p>
+  <% end %>
+
+  <div class="signatures"><div>Entreprise de pose</div><div>Maître d'ouvrage</div></div>
+  <p class="no-print"><button onclick="window.print()" class="bouton">Imprimer</button></p>
+</article>

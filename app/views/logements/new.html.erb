@@ -1,0 +1,7 @@
+<h1>Nouveau logement · <%= @chantier.nom %></h1>
+<%= form_with model: [ @chantier, @logement ], class: "formulaire" do |f| %>
+  <% if @logement.errors.any? %><p class="flash ko"><%= @logement.errors.full_messages.to_sentence %></p><% end %>
+  <%= f.label :reference, "Référence (ex. A-102)" %><%= f.text_field :reference, required: true, maxlength: 30 %>
+  <%= f.label :etage, "Étage" %><%= f.number_field :etage %>
+  <%= f.submit "Ajouter", class: "bouton" %>
+<% end %>

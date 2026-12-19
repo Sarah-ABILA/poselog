@@ -1,0 +1,25 @@
+<p><%= link_to "← Chantiers", root_path %></p>
+<div class="titre-ligne">
+  <div>
+    <h1><%= @chantier.nom %></h1>
+    <p class="gris"><%= @chantier.type_libelle %><%= " · #{@chantier.client}" if @chantier.client.present? %><%= " · #{@chantier.adresse}" if @chantier.adresse.present? %></p>
+  </div>
+  <%= link_to "Ajouter un logement", new_chantier_logement_path(@chantier), class: "bouton" %>
+</div>
+<%= render "shared/avancement", valeur: @chantier.avancement %>
+<p class="gris"><%= @chantier.avancement %> % posé · <%= @logements.size %> logements · <%= @chantier.reserves_ouvertes.count %> réserves ouvertes</p>
+
+<table class="tableau">
+  <thead><tr><th>Logement</th><th>Étage</th><th>Avancement</th><th>Réserves</th><th>Réception</th></tr></thead>
+  <tbody>
+    <% @logements.each do |l| %>
+      <tr>
+        <td><%= link_to l.reference, l %></td>
+        <td><%= l.etage %></td>
+        <td><%= render "shared/avancement", valeur: l.avancement %></td>
+        <td><%= l.reserves_ouvertes.count %></td>
+        <td><%= l.receptionnable? ? "Prêt" : "En cours" %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
