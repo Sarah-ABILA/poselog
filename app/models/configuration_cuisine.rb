@@ -16,9 +16,10 @@ class ConfigurationCuisine
   LARGEUR_LAVE_VAISSELLE = 60
   LARGEUR_PLAQUE = 60
   DISTANCE_MINI_EVIER_PLAQUE = 60
+  LARGEUR_COIN = 60
 
   Item = Struct.new(:genre, :largeur, keyword_init: true)
-  Run = Struct.new(:nom, :x, :y, :sens, :longueur, :libre, :items, :fin, keyword_init: true) do
+  Run = Struct.new(:nom, :x, :y, :sens, :longueur, :libre, :items, :fin, :coin_fin, keyword_init: true) do
     # Rectangles à dessiner : [x, y, largeur, hauteur, item], en cm, vue de dessus.
     def rectangles
       curseur = 0
@@ -95,6 +96,7 @@ class ConfigurationCuisine
     items = runs.flat_map(&:items)
     caissons = items.select { |i| i.genre == :caisson }.group_by(&:largeur).transform_values(&:size).sort.reverse.to_h
     { caissons: caissons,
+      coins: items.count { |i| i.genre == :coin },
       evier: items.count { |i| i.genre == :evier },
       lave_vaisselle: items.count { |i| i.genre == :lave_vaisselle },
       plaque: items.count { |i| i.genre == :plaque },
@@ -143,8 +145,9 @@ class ConfigurationCuisine
   end
 
   def calculer_implantation
-    runs = valid? ? geometrie.map { |nom, x, y, sens, l| Run.new(nom: nom, x: x, y: y, sens: sens, longueur: l, libre: l, items: [], fin: []) } : []
+    runs = valid? ? geometrie.map { |nom, x, y, sens, l| Run.new(nom: nom, x: x, y: y, sens: sens, longueur: l, libre: l, items: [], fin: [], coin_fin: []) } : []
     notes = []
+    reserver_coins(runs)
 
     evier_run = nil
     if evier && runs.any?
@@ -184,10 +187,21 @@ class ConfigurationCuisine
       if run.equal?(evier_run) && run.equal?(plaque_run) && remplissage.sum(&:largeur) < DISTANCE_MINI_EVIER_PLAQUE
         notes << "Moins de #{DISTANCE_MINI_EVIER_PLAQUE} cm entre l'évier et la plaque : prévoir plus de plan de travail entre les deux."
       end
-      run.items += remplissage + run.fin
+      run.items += remplissage + run.fin + run.coin_fin
     end
 
     notes << "Les angles sont traités comme des retours : à vérifier sur plan avant commande." if runs.size > 1
     { runs: runs, avertissements: notes }
+  end
+
+  # Aux angles, le mur du fond reçoit un caisson d'angle : on n'y place ni évier ni plaque.
+  def reserver_coins(runs)
+    fond = runs.first
+    return unless fond && forme.in?(%w[L U])
+    fond.items << Item.new(genre: :coin, largeur: LARGEUR_COIN)
+    fond.libre -= LARGEUR_COIN
+    return unless forme == "U"
+    fond.coin_fin << Item.new(genre: :coin, largeur: LARGEUR_COIN)
+    fond.libre -= LARGEUR_COIN
   end
 end

@@ -1,0 +1,20 @@
+<%# Vue en volume (isométrique), dessinée côté serveur en SVG : aucun JavaScript. %>
+<% vue = VueIsometrique.new(cfg) %>
+<% titres = { evier: "Meuble sous évier", lave_vaisselle: "Lave-vaisselle", plaque: "Plaque de cuisson", joue: "Joue de finition", coin: "Caisson d'angle", caisson: "Caisson", hotte: "Hotte" } %>
+<% pts = ->(points) { points.map { |x, y| "#{x},#{y}" }.join(" ") } %>
+<svg class="plan iso" viewBox="<%= vue.viewbox %>" role="img" aria-label="Vue en volume de la cuisine">
+  <% vue.murs.each do |nom, points| %>
+    <polygon class="mur <%= nom %>" points="<%= pts.(points) %>"/>
+  <% end %>
+  <% vue.boites.each do |boite| %>
+    <g>
+      <title><%= titres.fetch(boite.genre) %> · <%= boite.largeur %> cm</title>
+      <% vue.faces(boite).each do |nom, points| %>
+        <polygon class="face <%= nom %> <%= boite.genre %>" points="<%= pts.(points) %>"/>
+      <% end %>
+      <% vue.decors(boite).each do |classe, points| %>
+        <polygon class="decor <%= classe %>" points="<%= pts.(points) %>"/>
+      <% end %>
+    </g>
+  <% end %>
+</svg>
