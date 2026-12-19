@@ -1,0 +1,15 @@
+<%# Plan de la cuisine vu de dessus, 1 unité = 1 cm. Dessiné côté serveur, sans JavaScript. %>
+<% marge = 30 %>
+<svg class="plan" viewBox="<%= -marge %> <%= -marge %> <%= cfg.largeur_plan + 2 * marge %> <%= cfg.hauteur_plan + 2 * marge %>" role="img" aria-label="Plan de la cuisine vue de dessus">
+  <% cfg.runs.each do |run| %>
+    <% run.rectangles.each do |x, y, w, h, item| %>
+      <% libelle = { evier: "Évier", lave_vaisselle: "LV", plaque: "Plaque", joue: "joue", caisson: item.largeur.to_s }.fetch(item.genre) %>
+      <g>
+        <title><%= { evier: "Meuble sous évier", lave_vaisselle: "Lave-vaisselle", plaque: "Plaque de cuisson", joue: "Joue de finition", caisson: "Caisson" }.fetch(item.genre) %> · <%= item.largeur %> cm</title>
+        <rect class="piece <%= item.genre %>" x="<%= x %>" y="<%= y %>" width="<%= w %>" height="<%= h %>"/>
+        <text class="etiquette-plan <%= item.genre %>" x="<%= x + w / 2.0 %>" y="<%= y + h / 2.0 %>"><%= libelle %></text>
+      </g>
+    <% end %>
+  <% end %>
+  <text class="cote" x="<%= cfg.largeur_plan / 2.0 %>" y="-10"><%= cfg.a %> cm</text>
+</svg>

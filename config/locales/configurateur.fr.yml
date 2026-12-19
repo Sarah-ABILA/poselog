@@ -1,0 +1,10 @@
+fr:
+  activemodel:
+    attributes:
+      configuration_cuisine:
+        forme: "La forme"
+        a: "Le mur du fond"
+        b: "Le mur de gauche"
+        c: "Le mur de droite"
+        hotte: "La hotte"
+        lave_vaisselle: "Le lave-vaisselle"

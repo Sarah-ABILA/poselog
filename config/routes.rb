@@ -4,6 +4,9 @@ Rails.application.routes.draw do
   resources :chantiers, only: %i[index show new create destroy] do
     resources :logements, only: %i[new create]
     resources :devis, only: %i[new create]
+    resource :configurateur, only: :show do
+      post :devis
+    end
   end
 
   resources :devis, only: %i[show destroy] do
