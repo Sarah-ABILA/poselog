@@ -1,0 +1,58 @@
+<p><%= link_to "← #{@chantier.nom}", @chantier %></p>
+<h1>Configurateur de cuisine</h1>
+<p class="gris">Version simplifiée : caissons bas standard, angles traités comme des retours, sans fenêtres ni arrivées d'eau. Le résultat sert de base à un devis de pose, à vérifier sur plan.</p>
+
+<%= form_with scope: :cfg, url: chantier_configurateur_path(@chantier), method: :get, class: "formulaire" do |f| %>
+  <% unless @cfg.valid? %><p class="flash ko"><%= @cfg.errors.full_messages.to_sentence %></p><% end %>
+  <%= f.label :forme, "Forme de la cuisine" %>
+  <%= f.select :forme, ConfigurationCuisine::FORMES.map { |k, v| [ v, k ] }, selected: @cfg.forme %>
+  <%= f.label :a, "Mur du fond (cm)" %><%= f.number_field :a, value: @cfg.a, min: ConfigurationCuisine::LONGUEUR_MIN, max: ConfigurationCuisine::LONGUEUR_MAX, step: 1 %>
+  <%= f.label :b, "Mur de gauche (cm), pour L et U" %><%= f.number_field :b, value: @cfg.b, min: ConfigurationCuisine::LONGUEUR_MIN, max: ConfigurationCuisine::LONGUEUR_MAX, step: 1 %>
+  <%= f.label :c, "Mur de droite (cm), pour U" %><%= f.number_field :c, value: @cfg.c, min: ConfigurationCuisine::LONGUEUR_MIN, max: ConfigurationCuisine::LONGUEUR_MAX, step: 1 %>
+  <fieldset>
+    <legend>Équipements</legend>
+    <% { evier: "Évier", lave_vaisselle: "Lave-vaisselle à côté de l'évier", plaque: "Plaque de cuisson", hotte: "Hotte", credence: "Crédence", depose: "Dépose de l'ancienne cuisine" }.each do |champ, libelle| %>
+      <label class="case-a-cocher"><%= f.check_box champ, checked: @cfg.public_send(champ) %> <%= libelle %></label>
+    <% end %>
+  </fieldset>
+  <%= f.submit "Calculer l'implantation", class: "bouton" %>
+<% end %>
+
+<% if @cfg.valid? %>
+  <h2>Plan vu de dessus</h2>
+  <%= render "plan", cfg: @cfg %>
+  <p class="gris">Évier en bleu, lave-vaisselle en violet, plaque en gris foncé, joues de finition en jaune. Les chiffres sont les largeurs des caissons en cm.</p>
+
+  <% @cfg.avertissements.each do |message| %><p class="flash alerte"><%= message %></p><% end %>
+
+  <h2>Nomenclature</h2>
+  <% n = @cfg.nomenclature %>
+  <table class="tableau">
+    <thead><tr><th>Élément</th><th class="num">Quantité</th></tr></thead>
+    <tbody>
+      <% n[:caissons].each do |largeur, nombre| %><tr><td>Caisson bas <%= largeur %> cm</td><td class="num"><%= nombre %></td></tr><% end %>
+      <% if n[:evier] > 0 %><tr><td>Meuble sous évier <%= ConfigurationCuisine::LARGEUR_EVIER %> cm</td><td class="num"><%= n[:evier] %></td></tr><% end %>
+      <% if n[:lave_vaisselle] > 0 %><tr><td>Lave-vaisselle encastrable <%= ConfigurationCuisine::LARGEUR_LAVE_VAISSELLE %> cm</td><td class="num"><%= n[:lave_vaisselle] %></td></tr><% end %>
+      <% if n[:plaque] > 0 %><tr><td>Meuble pour plaque <%= ConfigurationCuisine::LARGEUR_PLAQUE %> cm</td><td class="num"><%= n[:plaque] %></td></tr><% end %>
+      <% n[:joues].each do |largeur| %><tr><td>Joue de finition à découper</td><td class="num"><%= largeur %> cm</td></tr><% end %>
+    </tbody>
+  </table>
+
+  <h2>Estimation de la pose</h2>
+  <table class="tableau">
+    <thead><tr><th>Prestation</th><th class="num">Qté</th><th>Unité</th><th class="num">Total HT</th></tr></thead>
+    <tbody>
+      <% @cfg.estimation.each do |prestation, quantite, total| %>
+        <tr><td><%= prestation.libelle %></td><td class="num"><%= quantite_lisible(quantite) %></td><td><%= prestation.unite %></td><td class="num"><%= euros(total) %></td></tr>
+      <% end %>
+      <tr class="ttc"><th colspan="3">Total HT (pose uniquement, fourniture non comprise)</th><td class="num"><strong><%= euros(@cfg.estimation_ht_cents) %></strong></td></tr>
+    </tbody>
+  </table>
+
+  <%= form_with scope: :cfg, url: devis_chantier_configurateur_path(@chantier), class: "formulaire" do |f| %>
+    <% %i[forme a b c evier lave_vaisselle plaque hotte credence depose].each do |champ| %>
+      <%= hidden_field_tag "cfg[#{champ}]", @cfg.public_send(champ) %>
+    <% end %>
+    <%= f.submit "Créer le devis de pose", class: "bouton" %>
+  <% end %>
+<% end %>

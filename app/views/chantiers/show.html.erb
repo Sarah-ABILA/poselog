@@ -27,7 +27,10 @@
 
 <div class="titre-ligne">
   <h2>Devis</h2>
-  <%= link_to "Nouveau devis", new_chantier_devis_path(@chantier), class: "bouton" %>
+  <div class="actions">
+    <%= link_to "Configurer une cuisine", chantier_configurateur_path(@chantier), class: "bouton secondaire" %>
+    <%= link_to "Nouveau devis", new_chantier_devis_path(@chantier), class: "bouton" %>
+  </div>
 </div>
 <% if @chantier.devis.empty? %><p class="vide">Aucun devis pour ce chantier.</p><% else %>
   <table class="tableau">

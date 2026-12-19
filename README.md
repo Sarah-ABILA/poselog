@@ -4,7 +4,7 @@ Suivi de chantier pour les équipes de pose (cuisines, salles de bains, mobilier
 
 > **Projet de démonstration** : données fictives, aucun lien avec une entreprise réelle. Les procès-verbaux et devis générés n'ont aucune valeur contractuelle.
 
-## Ce que fait l'application (étapes 1 et 2)
+## Ce que fait l'application (étapes 1 à 3)
 
 - **Chantiers et logements** : tableau de bord avec l'avancement global et par logement.
 - **Checklist de pose** créée automatiquement pour chaque logement (cuisine, salle de bains, mobilier), à cocher depuis le téléphone.
@@ -14,7 +14,7 @@ Suivi de chantier pour les équipes de pose (cuisines, salles de bains, mobilier
 - **Devis** par chantier : lignes tirées d'un catalogue de prestations fictif ou lignes libres, totaux HT, TVA par taux et TTC calculés en centimes, version imprimable. Statuts brouillon → envoyé → accepté ou refusé ; **un devis envoyé ne se modifie plus**.
 - **Proposition de lignes par l'IA** : on décrit le besoin en une phrase, l'IA choisit des prestations du catalogue et des quantités. **Elle ne choisit jamais un prix** (ils viennent du catalogue) ; codes inconnus, quantités absurdes et doublons sont rejetés. Sans clé API, des règles par mots-clés prennent le relais.
 
-Prévu ensuite : un configurateur de cuisine simplifié.
+- **Configurateur de cuisine simplifié** : forme (linéaire, L, U) et longueurs de murs, puis implantation en caissons standard (le moins de caissons possible, joues de finition pour le reste), placement de l'évier, du lave-vaisselle et de la plaque, plan vu de dessus dessiné en SVG côté serveur (sans JavaScript), nomenclature, estimation de pose, et création d'un devis de pose en brouillon. Il avertit quand l'évier et la plaque sont trop proches. **Limites assumées** : caissons bas uniquement, angles traités comme des retours, sans fenêtres ni arrivées d'eau, fourniture non chiffrée.
 
 ## Choix de conception
 
