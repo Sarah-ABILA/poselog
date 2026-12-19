@@ -2,6 +2,15 @@
 <h1>Configurateur de cuisine</h1>
 <p class="gris">Version simplifiée : caissons bas standard, angles traités comme des retours, sans fenêtres ni arrivées d'eau. Le résultat sert de base à un devis de pose, à vérifier sur plan.</p>
 
+<h2>Dicter les mesures</h2>
+<p class="gris">Décris la pièce avec tes mots : « mur du fond trois mètres vingt, retour gauche deux mètres quarante, évier et plaque ». Sur téléphone, utilise la dictée du clavier ; sur Windows, appuie sur les touches Windows + H. Le plan s'affiche pour que tu vérifies.</p>
+<%= form_with url: dictee_chantier_configurateur_path(@chantier), class: "formulaire" do |f| %>
+  <%= f.label :texte, "Description de la cuisine" %>
+  <%= f.text_area :texte, rows: 2, required: true, maxlength: 600, placeholder: "Ex. : cuisine en L, fond trois mètres vingt, retour gauche deux mètres quarante, sans hotte" %>
+  <%= f.submit "Interpréter la dictée", class: "bouton" %>
+<% end %>
+
+<h2>Ou saisir à la main</h2>
 <%= form_with scope: :cfg, url: chantier_configurateur_path(@chantier), method: :get, class: "formulaire" do |f| %>
   <% unless @cfg.valid? %><p class="flash ko"><%= @cfg.errors.full_messages.to_sentence %></p><% end %>
   <%= f.label :forme, "Forme de la cuisine" %>

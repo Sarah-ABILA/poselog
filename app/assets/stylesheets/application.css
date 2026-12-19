@@ -24,7 +24,7 @@ h1 { margin:.2rem 0 .6rem; font-size:1.6rem; } h2 { margin-top:2rem; } h3 { marg
 .etiquette { font-size:.75rem; font-weight:700; padding:.1rem .5rem; border-radius:99px; background:#fde68a; }
 .reserve.bloquante .etiquette:first-child { background:#fecaca; } .reserve.mineure .etiquette:first-child { background:#d1fae5; }
 .etiquette.neutre { background:var(--trait) !important; }
-.photo { border-radius:8px; margin-top:.4rem; max-width:100%; }
+.photo { border-radius:8px; margin-top:.4rem; max-width:100%; width:240px; height:auto; }
 .formulaire { display:flex; flex-direction:column; gap:.4rem; max-width:480px; margin-top:.8rem; }
 .formulaire input:not([type=submit]), .formulaire select, .formulaire textarea { font:inherit; padding:.55rem; border:1px solid var(--trait); border-radius:8px; background:#fff; }
 .flash { padding:.6rem .9rem; border-radius:8px; } .flash.ok { background:#d1fae5; } .flash.ko { background:#fecaca; }

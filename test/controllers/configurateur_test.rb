@@ -70,4 +70,45 @@ class ConfigurateurTest < ActionDispatch::IntegrationTest
     get chantier_configurateur_path(@chantier, cfg: { forme: "droite", a: "30" })
     assert_select "svg.iso", 0
   end
+
+  test "la dictée préremplit le configurateur et affiche le plan" do
+    cle = ENV.delete("ANTHROPIC_API_KEY")
+    post dictee_chantier_configurateur_path(@chantier), params: { texte: "cuisine en L, mur du fond trois mètres vingt, retour gauche deux mètres quarante, sans hotte" }
+    assert_response :redirect
+    follow_redirect!
+    assert_select ".flash.ok", /par règles/
+    assert_select "input[name='cfg[a]'][value='320']"
+    assert_select "input[name='cfg[b]'][value='240']"
+    assert_select "svg.plan"
+    assert_select "input#cfg_hotte[checked]", 0
+  ensure
+    ENV["ANTHROPIC_API_KEY"] = cle if cle
+  end
+
+  test "une mesure oubliée est signalée dans le message" do
+    cle = ENV.delete("ANTHROPIC_API_KEY")
+    post dictee_chantier_configurateur_path(@chantier), params: { texte: "cuisine en L, mur du fond 3 m" }
+    follow_redirect!
+    assert_select ".flash.ok", /mur de gauche/
+  ensure
+    ENV["ANTHROPIC_API_KEY"] = cle if cle
+  end
+
+  test "une dictée sans mesure ne casse rien et explique quoi dire" do
+    cle = ENV.delete("ANTHROPIC_API_KEY")
+    post dictee_chantier_configurateur_path(@chantier), params: { texte: "une belle cuisine moderne" }
+    follow_redirect!
+    assert_select ".flash.ko", /aucune mesure/
+  ensure
+    ENV["ANTHROPIC_API_KEY"] = cle if cle
+  end
+
+  test "la dictée n'enregistre rien en base" do
+    cle = ENV.delete("ANTHROPIC_API_KEY")
+    assert_no_difference -> { Devis.count } do
+      post dictee_chantier_configurateur_path(@chantier), params: { texte: "mur du fond 3 m" }
+    end
+  ensure
+    ENV["ANTHROPIC_API_KEY"] = cle if cle
+  end
 end

@@ -28,7 +28,7 @@
         <span class="etiquette"><%= Reserve::GRAVITES[r.gravite] %></span>
         <span class="etiquette neutre"><%= Logement::CATEGORIES[r.categorie] %></span>
         <p><%= r.description %></p>
-        <% if r.photo.attached? %><%= image_tag r.photo.variant(resize_to_limit: [ 240, 240 ]), alt: "Photo de la réserve", class: "photo" %><% end %>
+        <% if r.photo.attached? %><%= image_tag url_for(r.photo), alt: "Photo de la réserve", class: "photo", loading: "lazy" %><% end %>
       </div>
       <% if r.ouverte? %><%= button_to "Lever", lever_reserve_path(r), method: :patch, class: "bouton petit" %><% else %><span class="gris">Levée</span><% end %>
     </li>
@@ -37,9 +37,9 @@
 
 <h3>Nouvelle réserve</h3>
 <%= form_with model: @reserve, url: logement_reserves_path(@logement), class: "formulaire" do |f| %>
-  <%= f.label :description, "Décris le problème (l'IA propose la catégorie et la gravité)" %>
-  <%= f.text_area :description, rows: 3, required: true, maxlength: 1000 %>
-  <%= f.label :photo %><%= f.file_field :photo, accept: "image/jpeg,image/png,image/webp", capture: "environment" %>
+  <%= f.label :description, "Décris le problème, ou joins seulement une photo (l'IA propose catégorie et gravité)" %>
+  <%= f.text_area :description, rows: 3, maxlength: 1000 %>
+  <%= f.label :photo, "Photo (si tu ne décris rien, l'IA la décrit : relis ensuite)" %><%= f.file_field :photo, accept: "image/jpeg,image/png,image/webp", capture: "environment" %>
   <%= f.label :gravite, "Gravité (facultatif)" %>
   <%= f.select :gravite, [ [ "Automatique", "" ] ] + Reserve::GRAVITES.map { |k, v| [ v, k ] }, selected: "" %>
   <%= f.submit "Enregistrer la réserve", class: "bouton" %>

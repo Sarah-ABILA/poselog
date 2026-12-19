@@ -20,7 +20,8 @@ class AnthropicClient
   end
 
   # Renvoie le texte de la première réponse du modèle.
-  def message(system:, user:, max_tokens: 1200)
+  # image : { media_type: "image/jpeg", data: "<base64>" } (facultatif).
+  def message(system:, user:, max_tokens: 1200, image: nil)
     raise Error, "Clé API manquante" if @api_key.blank?
 
     http = Net::HTTP.new(ENDPOINT.host, ENDPOINT.port)
@@ -36,7 +37,7 @@ class AnthropicClient
       model: @model,
       max_tokens: max_tokens,
       system: system,
-      messages: [ { role: "user", content: user } ]
+      messages: [ { role: "user", content: contenu(user, image) } ]
     }.to_json
 
     response = http.request(request)
@@ -46,5 +47,13 @@ class AnthropicClient
     JSON.parse(response.body).dig("content", 0, "text").to_s
   rescue Net::OpenTimeout, Net::ReadTimeout, SocketError, JSON::ParserError, SystemCallError => e
     raise Error, e.class.name
+  end
+
+  private
+
+  def contenu(texte, image)
+    return texte unless image
+    [ { type: "image", source: { type: "base64", media_type: image.fetch(:media_type), data: image.fetch(:data) } },
+      { type: "text", text: texte } ]
   end
 end
